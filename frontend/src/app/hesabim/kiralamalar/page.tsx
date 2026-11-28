@@ -8,6 +8,7 @@ import { Notice } from "@/components/ui/Notice";
 import { buttonClass } from "@/components/ui/button";
 import { serverApi } from "@/lib/api/server";
 import { attempt } from "@/lib/attempt";
+import { istanbulNow } from "@/lib/datetime";
 import { errorMessage } from "@/lib/messages";
 import { requireRole } from "@/lib/session";
 
@@ -33,6 +34,7 @@ async function Rentals() {
   const open = sorted.filter((r) => r.status === "PENDING");
   const closed = sorted.filter((r) => r.status !== "PENDING");
   const href = (r: { id: string }) => `/hesabim/kiralamalar/${r.id}`;
+  const now = istanbulNow();
 
   if (sorted.length === 0) {
     return (
@@ -52,7 +54,7 @@ async function Rentals() {
         <h2 id="acik" className="doc-label mb-2 text-navy!">
           Açık · <span className="figures">{open.length}</span>
         </h2>
-        {open.length ? <RentalLedger rentals={open} hrefFor={href} /> : <p className="border-t border-navy py-4 text-sm text-muted">Açık kiralaman yok.</p>}
+        {open.length ? <RentalLedger rentals={open} hrefFor={href} now={now} /> :<p className="border-t border-navy py-4 text-sm text-muted">Açık kiralaman yok.</p>}
       </section>
       <section aria-labelledby="gecmis">
         <h2 id="gecmis" className="doc-label mb-2 text-navy!">

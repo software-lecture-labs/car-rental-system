@@ -11,8 +11,9 @@ import { buttonClass } from "@/components/ui/button";
 import { serverApi } from "@/lib/api/server";
 import { isApiError } from "@/lib/api/errors";
 import { attempt } from "@/lib/attempt";
-import { addHours, formatDateTimeNumeric, parseLocalDateTime } from "@/lib/datetime";
+import { addHours, formatDateTimeNumeric, istanbulNow, parseLocalDateTime } from "@/lib/datetime";
 import { errorMessage } from "@/lib/messages";
+import { rentalPhase } from "@/lib/rentals";
 import { requireRole } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Kiralama" };
@@ -48,11 +49,13 @@ async function RentalDetail({ params }: { params: PageProps<"/hesabim/kiralamala
   const rental = result.data;
   const canCancel = rental.status === "PENDING" && !rental.pickedUpAt;
   const start = parseLocalDateTime(rental.rentalStart);
+  const now = istanbulNow();
+  const overdue = rentalPhase(rental, now) === "overdue";
 
   return (
     <div className="grid gap-10 pt-6 xl:grid-cols-12">
       <div className="xl:col-span-7">
-        <RentalReceipt rental={rental} />
+        <RentalReceipt rental={rental} now={now} />
       </div>
       <div className="space-y-6 xl:col-span-5">
         {canCancel ? (
@@ -71,6 +74,10 @@ async function RentalDetail({ params }: { params: PageProps<"/hesabim/kiralamala
             </div>
             <CancelRental rentalId={rental.id} rentalStart={rental.rentalStart} deposit={rental.depositAmount} />
           </>
+        ) : rental.status === "PENDING" && overdue ? (
+          <Notice tone="err" title="İade zamanı geçti.">
+            Aracı en kısa sürede teslim et. İade zamanı <span className="figures">{formatDateTimeNumeric(rental.rentalEnd)}</span> idi.
+          </Notice>
         ) : rental.status === "PENDING" ? (
           <Notice tone="info" title="Araç sende.">
             İade <span className="figures">{formatDateTimeNumeric(rental.rentalEnd)}</span> tarihinde. Teslim alınmış kiralama iptal edilemez.

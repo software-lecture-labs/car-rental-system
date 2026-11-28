@@ -2,7 +2,7 @@ import { Plate } from "@/components/doc/Plate";
 import { Receipt, ReceiptLine, ReceiptTotal } from "@/components/doc/Receipt";
 import { Stamp } from "@/components/doc/Stamp";
 import type { RentalResponse } from "@/lib/api/types";
-import { formatDateTimeNumeric, rentalDaysBetween } from "@/lib/datetime";
+import { formatDateTimeNumeric, rentalDaysBetween, type DateTimeParts } from "@/lib/datetime";
 import { formatPercent, formatTL } from "@/lib/format";
 import { CANCELLATION_REASON_LABELS, rentalStamp } from "@/lib/labels";
 import { contractDays } from "@/lib/pricing";
@@ -15,10 +15,12 @@ export function RentalReceipt({
   rental,
   showCustomer = false,
   animateStamp = true,
+  now,
 }: {
   rental: RentalResponse;
   showCustomer?: boolean;
   animateStamp?: boolean;
+  now?: DateTimeParts;
 }) {
   const days = contractDays({
     dailyPrice: rental.dailyPrice,
@@ -28,7 +30,7 @@ export function RentalReceipt({
   });
   const base = Math.round(rental.dailyPrice * days * 100) / 100;
   const discount = Math.max(0, Math.round((base - rental.totalAmount) * 100) / 100);
-  const stamp = rentalStamp(rental);
+  const stamp = rentalStamp(rental, now);
   const paid = rental.pickedUpAt ? rental.totalAmount : rental.depositAmount;
 
   return (
