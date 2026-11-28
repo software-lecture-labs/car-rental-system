@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { CarRow } from "@/components/car/CarRow";
+import { CAR_LIST_CLASS, CarRow } from "@/components/car/CarRow";
 import { Container } from "@/components/layout/Shell";
 import { TariffTable } from "@/components/rental/TariffTable";
 import { SearchForm } from "@/components/search/SearchForm";
@@ -100,9 +100,11 @@ async function Fleet() {
   return (
     <div>
       <p className="figures pt-3 text-xs text-muted">{sorted.length} ARAÇ · GÜNLÜK FİYATLAR</p>
-      {sorted.map((car) => (
-        <CarRow key={car.id} car={car} policies={policies.ok ? policies.data : []} href={`/araclar/${car.id}`} />
-      ))}
+      <div className={CAR_LIST_CLASS}>
+        {sorted.map((car) => (
+          <CarRow key={car.id} car={car} policies={policies.ok ? policies.data : []} href={`/araclar/${car.id}`} />
+        ))}
+      </div>
     </div>
   );
 }
