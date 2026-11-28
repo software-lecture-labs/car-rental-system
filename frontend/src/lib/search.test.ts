@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CarResponse } from "@/lib/api/types";
-import { matchesFilters, parseSearch, searchToQuery } from "./search";
+import { matchesFilters, normalizePickupTime, parseSearch, PICKUP_TIMES, searchToQuery } from "./search";
 import { parseMoney } from "./validation";
 
 const NOW = new Date("2026-11-16T12:00:00Z"); // İstanbul 15:00
@@ -35,6 +35,22 @@ describe("parseSearch", () => {
       searchToQuery({ withDates: true, date: "2026-11-20", time: "10:00", days: 3, fuels: ["DIESEL", "HYBRID"], minSeats: 5 }),
     ).toBe("?baslangic=2026-11-20&saat=10%3A00&gun=3&yakit=DIESEL%2CHYBRID&koltuk=5");
     expect(searchToQuery({ withDates: false, sort: "fiyat-artan" })).toBe("");
+  });
+});
+
+describe("teslim saatleri", () => {
+  it("08:00 ile 20:00 arasında yarım saatlik seçenekler sunar", () => {
+    expect(PICKUP_TIMES[0]).toBe("08:00");
+    expect(PICKUP_TIMES[1]).toBe("08:30");
+    expect(PICKUP_TIMES.at(-1)).toBe("20:00");
+    expect(PICKUP_TIMES).toHaveLength(25);
+  });
+
+  it("çalışma saati dışındaki saati 10:00'a çeker", () => {
+    expect(normalizePickupTime("03:15")).toBe("10:00");
+    expect(normalizePickupTime("19:30")).toBe("19:30");
+    const s = parseSearch({ baslangic: "2026-11-20", saat: "23:00" }, NOW);
+    expect(s.start).toBe("2026-11-20T10:00:00");
   });
 });
 

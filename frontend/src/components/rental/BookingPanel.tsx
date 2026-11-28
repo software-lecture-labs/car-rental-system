@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Receipt, ReceiptLine, ReceiptTotal } from "@/components/doc/Receipt";
 import { RentalReceipt } from "@/components/rental/RentalReceipt";
-import { Field, TextInput } from "@/components/ui/Field";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { Field, SelectInput, TextInput } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { buttonClass } from "@/components/ui/button";
 import { clientApi } from "@/lib/api/client";
@@ -26,7 +27,7 @@ import {
 import { formatPercent, formatTL } from "@/lib/format";
 import { conflictKind, errorMessage } from "@/lib/messages";
 import { DEPOSIT_RATE_PERCENT, nextTier, quotePrice } from "@/lib/pricing";
-import { MAX_RENTAL_DAYS, searchToQuery } from "@/lib/search";
+import { MAX_RENTAL_DAYS, normalizePickupTime, PICKUP_TIMES, searchToQuery } from "@/lib/search";
 
 export type Viewer = { kind: "guest" } | { kind: "admin" } | { kind: "customer"; id: string; balance: number };
 
@@ -62,7 +63,7 @@ export function BookingPanel({
 }) {
   const router = useRouter();
   const [date, setDate] = useState(initial.date);
-  const [time, setTime] = useState(initial.time);
+  const [time, setTime] = useState(normalizePickupTime(initial.time));
   const [daysText, setDaysText] = useState(String(initial.days));
   const [availability, setAvailability] = useState<Availability | null>(null);
   const [phase, setPhase] = useState<Phase>("edit");
@@ -74,7 +75,8 @@ export function BookingPanel({
   const daysValid = Number.isInteger(days) && days >= 1 && days <= MAX_RENTAL_DAYS;
   const start = combineDateTime(date, time);
   const startParts = start ? parseLocalDateTime(start) : null;
-  const key = start && daysValid ? `${start}|${days}` : "";
+  const startInPast = startParts !== null && compareParts(startParts, istanbulNow()) < 0;
+  const key = start && daysValid && !startInPast ? `${start}|${days}` : "";
 
   const inMaintenance = car.status === "MAINTENANCE";
   const preview = useMemo(() => quotePrice(car.dailyBasePrice, daysValid ? days : 1, policies), [car.dailyBasePrice, days, daysValid, policies]);
@@ -215,10 +217,16 @@ export function BookingPanel({
         <legend className="doc-label px-1 text-navy!">Kiralama bilgisi</legend>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1.4fr_1fr_0.8fr]">
           <Field id="r-tarih" label="Teslim tarihi" className="col-span-2 sm:col-span-1">
-            <TextInput id="r-tarih" type="date" min={initial.minDate} value={date} onChange={(e) => edit(setDate)(e.target.value)} className="figures" />
+            <DatePicker id="r-tarih" min={initial.minDate} value={date} onChange={edit(setDate)} />
           </Field>
           <Field id="r-saat" label="Saat">
-            <TextInput id="r-saat" type="time" step={900} value={time} onChange={(e) => edit(setTime)(e.target.value)} className="figures" />
+            <SelectInput id="r-saat" value={time} onChange={(e) => edit(setTime)(e.target.value)} className="figures">
+              {PICKUP_TIMES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </SelectInput>
           </Field>
           <Field id="r-gun" label="Gün" error={daysText !== "" && !daysValid ? `1–${MAX_RENTAL_DAYS}` : undefined}>
             <TextInput
@@ -237,7 +245,9 @@ export function BookingPanel({
         <p className="figures mt-3 text-xs text-muted" aria-live="polite">
           {inMaintenance
             ? "DURUM: BAKIMDA — REZERVASYONA KAPALI"
-            : !key
+            : startInPast
+              ? "BU SAAT GEÇTİ — İLERİ BİR SAAT SEÇ"
+              : !key
               ? "TARİH VE GÜN SAYISINI GİR"
               : checking
                 ? "MÜSAİTLİK KONTROL EDİLİYOR…"
