@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { Field, SelectInput, TextInput } from "@/components/ui/Field";
@@ -132,7 +133,9 @@ export function CustomerAdmin({ customers }: { customers: CustomerResponse[] }) 
               {rows.map((c) => (
                 <tr key={c.id} className={ledger.tr}>
                   <th scope="row" className={`${ledger.td} text-left font-medium text-navy`}>
-                    {c.firstName} {c.lastName}
+                    <Link href={`/admin/musteriler/${c.id}`} className="underline-offset-4 hover:underline">
+                      {c.firstName} {c.lastName}
+                    </Link>
                   </th>
                   <td className={ledger.tdMono}>{c.email}</td>
                   <td className={ledger.tdNum}>{c.licenseYear}</td>
@@ -149,9 +152,14 @@ export function CustomerAdmin({ customers }: { customers: CustomerResponse[] }) 
                         </button>
                       </span>
                     ) : (
-                      <button type="button" className={buttonClass("danger", "sm")} onClick={() => setConfirmId(c.id)}>
-                        Sil<span className="sr-only">: {c.firstName} {c.lastName}</span>
-                      </button>
+                      <span className="inline-flex items-center gap-2">
+                        <Link href={`/admin/musteriler/${c.id}`} className={buttonClass("outline", "sm")}>
+                          Aç<span className="sr-only">: {c.firstName} {c.lastName}</span>
+                        </Link>
+                        <button type="button" className={buttonClass("danger", "sm")} onClick={() => setConfirmId(c.id)}>
+                          Sil<span className="sr-only">: {c.firstName} {c.lastName}</span>
+                        </button>
+                      </span>
                     )}
                   </td>
                 </tr>
