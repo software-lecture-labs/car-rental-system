@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Fiyat kademeleri" };
 export default function AdminPricingPage() {
   return (
     <>
-      <SectionHead code="DEFTER 04" title="Fiyat kademeleri" lead="Yeni oran sadece bundan sonraki kiralamalara uygulanır; kayıtlı kiralamalar işlem anındaki oranı saklar." />
+      <SectionHead code="DEFTER 05" title="Fiyat kademeleri" lead="Yeni oran sadece bundan sonraki kiralamalara uygulanır; kayıtlı kiralamalar işlem anındaki oranı saklar." />
       <div className="pt-4">
         <Suspense fallback={<BlockSkeleton className="h-60 max-w-3xl" />}>
           <Pricing />

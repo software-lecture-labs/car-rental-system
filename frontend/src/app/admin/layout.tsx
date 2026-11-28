@@ -8,7 +8,8 @@ import { requireRole } from "@/lib/session";
 export const metadata: Metadata = { title: { default: "Yönetim", template: "%s · Yönetim · RentACar" } };
 
 const NAV = [
-  { href: "/admin", label: "Araçlar", exact: true },
+  { href: "/admin", label: "Bugün", exact: true },
+  { href: "/admin/araclar", label: "Araçlar" },
   { href: "/admin/kiralamalar", label: "Kiralamalar" },
   { href: "/admin/musteriler", label: "Müşteriler" },
   { href: "/admin/fiyatlar", label: "Fiyat kademeleri" },

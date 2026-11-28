@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Müşteriler" };
 export default function AdminCustomersPage() {
   return (
     <>
-      <SectionHead code="DEFTER 03" title="Müşteriler" lead="Kiralama kaydı olan müşteri silinemez (kayıtlar ona bağlı)." />
+      <SectionHead code="DEFTER 04" title="Müşteriler" lead="Kiralama kaydı olan müşteri silinemez (kayıtlar ona bağlı)." />
       <div className="pt-4">
         <Suspense fallback={<BlockSkeleton className="h-80" />}>
           <Customers />

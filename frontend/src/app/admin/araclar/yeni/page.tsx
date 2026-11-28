@@ -10,11 +10,11 @@ export default function NewCarPage() {
   return (
     <>
       <SectionHead
-        code="DEFTER 01 · YENİ KAYIT"
+        code="DEFTER 02 · YENİ KAYIT"
         title="Yeni araç"
         lead="Araç müsait durumda eklenir. Görselleri kaydettikten sonra açılan sayfadan yükleyebilirsin."
         aside={
-          <Link href="/admin" className={buttonClass("quiet", "sm")}>
+          <Link href="/admin/araclar" className={buttonClass("quiet", "sm")}>
             ← Araçlar
           </Link>
         }
