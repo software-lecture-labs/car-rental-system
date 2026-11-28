@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { CarRow } from "@/components/car/CarRow";
+import { CAR_LIST_CLASS, CarRow } from "@/components/car/CarRow";
+import { MobileFilters } from "@/components/search/MobileFilters";
 import { Container, PageHead } from "@/components/layout/Shell";
 import { FilterPanel } from "@/components/search/FilterPanel";
 import { SearchForm } from "@/components/search/SearchForm";
@@ -66,6 +67,8 @@ async function Results({ searchParams }: { searchParams: PageProps<"/araclar">["
   const filtered = rows.filter((row) => matchesFilters(row.car, state));
   const detailQuery = state.hasDates ? searchToQuery({ withDates: true, date: state.date, time: state.time, days: state.days }) : "";
   const filtersActive = state.fuels.length > 0 || state.transmission !== null || state.minSeats !== null;
+  const activeFilters =
+    state.fuels.length + (state.transmission ? 1 : 0) + (state.minSeats ? 1 : 0) + (state.sort !== "fiyat-artan" ? 1 : 0);
 
   return (
     <>
@@ -85,18 +88,20 @@ async function Results({ searchParams }: { searchParams: PageProps<"/araclar">["
 
       <div className="grid gap-x-10 gap-y-6 pt-6 lg:grid-cols-12">
         <aside aria-label="Filtreler" className="lg:col-span-3">
-          <FilterPanel
-            state={{
-              date: state.date,
-              time: state.time,
-              days: state.days,
-              hasDates: state.hasDates,
-              sort: state.sort,
-              fuels: state.fuels,
-              transmission: state.transmission,
-              minSeats: state.minSeats,
-            }}
-          />
+          <MobileFilters active={activeFilters}>
+            <FilterPanel
+              state={{
+                date: state.date,
+                time: state.time,
+                days: state.days,
+                hasDates: state.hasDates,
+                sort: state.sort,
+                fuels: state.fuels,
+                transmission: state.transmission,
+                minSeats: state.minSeats,
+              }}
+            />
+          </MobileFilters>
         </aside>
 
         <section aria-labelledby="sonuc-baslik" aria-live="polite" className="lg:col-span-9">
@@ -127,9 +132,11 @@ async function Results({ searchParams }: { searchParams: PageProps<"/araclar">["
               </p>
             </div>
           ) : (
-            filtered.map(({ car, offer }) => (
-              <CarRow key={car.id} car={car} offer={offer} policies={policyList} href={`/araclar/${car.id}${detailQuery}`} />
-            ))
+            <div className={CAR_LIST_CLASS}>
+              {filtered.map(({ car, offer }) => (
+                <CarRow key={car.id} car={car} offer={offer} policies={policyList} href={`/araclar/${car.id}${detailQuery}`} />
+              ))}
+            </div>
           )}
         </section>
       </div>

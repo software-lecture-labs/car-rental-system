@@ -2,16 +2,24 @@ import Link from "next/link";
 import { Plate } from "@/components/doc/Plate";
 import { Stamp } from "@/components/doc/Stamp";
 import type { RentalResponse } from "@/lib/api/types";
-import { formatDateTimeNumeric } from "@/lib/datetime";
+import { formatDateTimeNumeric, type DateTimeParts } from "@/lib/datetime";
 import { formatTL } from "@/lib/format";
 import { rentalStamp } from "@/lib/labels";
 
 /** Müşterinin kiralama defteri: her satır bir sözleşme. */
-export function RentalLedger({ rentals, hrefFor }: { rentals: RentalResponse[]; hrefFor: (r: RentalResponse) => string }) {
+export function RentalLedger({
+  rentals,
+  hrefFor,
+  now,
+}: {
+  rentals: RentalResponse[];
+  hrefFor: (r: RentalResponse) => string;
+  now?: DateTimeParts;
+}) {
   return (
     <ul className="border-t border-navy">
       {rentals.map((r) => {
-        const stamp = rentalStamp(r);
+        const stamp = rentalStamp(r, now);
         return (
           <li key={r.id} className="border-b border-rule">
             <Link

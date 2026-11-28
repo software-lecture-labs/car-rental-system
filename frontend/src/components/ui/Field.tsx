@@ -28,7 +28,7 @@ export function Field({
 }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className="doc-label mb-1.5 block">
+      <label id={`${id}-label`} htmlFor={id} className="doc-label mb-1.5 block">
         {code ? <span className="figures mr-1 text-muted">{code}</span> : null}
         {label}
       </label>

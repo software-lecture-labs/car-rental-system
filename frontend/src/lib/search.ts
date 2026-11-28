@@ -18,6 +18,15 @@ import { FUEL_TYPES, TRANSMISSION_TYPES } from "@/lib/api/types";
 
 export const MAX_RENTAL_DAYS = 365;
 
+export const PICKUP_TIMES: readonly string[] = Array.from(
+  { length: 25 },
+  (_, i) => `${String(8 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`,
+);
+
+export function normalizePickupTime(value: string): string {
+  return PICKUP_TIMES.includes(value) ? value : "10:00";
+}
+
 export type SortKey = "fiyat-artan" | "fiyat-azalan";
 const SORTS: Record<SortKey, AvailabilitySort> = { "fiyat-artan": "price,asc", "fiyat-azalan": "price,desc" };
 
@@ -42,7 +51,7 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 export function parseSearch(params: RawParams, now: Date = new Date()): SearchState {
   const fallback = defaultPickup(now);
   const rawDate = first(params.baslangic);
-  const rawTime = first(params.saat) || "10:00";
+  const rawTime = normalizePickupTime(first(params.saat));
   const rawDays = Number(first(params.gun));
   const days = Number.isInteger(rawDays) && rawDays >= 1 && rawDays <= MAX_RENTAL_DAYS ? rawDays : 3;
 

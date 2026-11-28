@@ -3,9 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { combineDateTime, compareParts, istanbulNow, parseLocalDateTime } from "@/lib/datetime";
-import { MAX_RENTAL_DAYS, searchToQuery, type SortKey } from "@/lib/search";
+import { MAX_RENTAL_DAYS, normalizePickupTime, PICKUP_TIMES, searchToQuery, type SortKey } from "@/lib/search";
 import type { FuelType, TransmissionType } from "@/lib/api/types";
-import { Field, TextInput } from "@/components/ui/Field";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { Field, SelectInput, TextInput } from "@/components/ui/Field";
 import { buttonClass } from "@/components/ui/button";
 
 export interface SearchDefaults {
@@ -36,7 +37,7 @@ export function SearchForm({
 }) {
   const router = useRouter();
   const [date, setDate] = useState(defaults.date);
-  const [time, setTime] = useState(defaults.time);
+  const [time, setTime] = useState(normalizePickupTime(defaults.time));
   const [days, setDays] = useState(String(defaults.days));
   const [errors, setErrors] = useState<Errors>({});
   const [pending, startTransition] = useTransition();
@@ -65,18 +66,16 @@ export function SearchForm({
     <form noValidate onSubmit={onSubmit} aria-label="Müsait araç arama">
       <div className={`grid gap-4 ${compact ? "sm:grid-cols-[1.4fr_1fr_1fr_auto]" : "sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_auto]"} items-start`}>
         <Field id="ara-tarih" label="Teslim tarihi" code="01" error={errors.date}>
-          <TextInput
-            id="ara-tarih"
-            type="date"
-            min={defaults.minDate}
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            error={errors.date}
-            className="figures"
-          />
+          <DatePicker id="ara-tarih" min={defaults.minDate} value={date} onChange={setDate} error={errors.date} />
         </Field>
         <Field id="ara-saat" label="Teslim saati" code="02">
-          <TextInput id="ara-saat" type="time" step={900} value={time} onChange={(e) => setTime(e.target.value)} className="figures" />
+          <SelectInput id="ara-saat" value={time} onChange={(e) => setTime(e.target.value)} className="figures">
+            {PICKUP_TIMES.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </SelectInput>
         </Field>
         <Field id="ara-gun" label="Gün sayısı" code="03" error={errors.days}>
           <TextInput

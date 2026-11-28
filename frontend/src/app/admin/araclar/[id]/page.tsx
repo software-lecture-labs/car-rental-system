@@ -14,6 +14,7 @@ import { buttonClass } from "@/components/ui/button";
 import { serverApi } from "@/lib/api/server";
 import { isApiError } from "@/lib/api/errors";
 import { attempt } from "@/lib/attempt";
+import { istanbulNow, toLocalDateTime } from "@/lib/datetime";
 import { CAR_STATUS_LABELS, CAR_STATUS_TONES } from "@/lib/labels";
 import { errorMessage } from "@/lib/messages";
 import { requireRole } from "@/lib/session";
@@ -52,13 +53,13 @@ async function EditCar({
   return (
     <div className="space-y-10">
       <SectionHead
-        code="DEFTER 01 · ARAÇ KAYDI"
+        code="DEFTER 02 · ARAÇ KAYDI"
         title={`${c.brand} ${c.model}`}
         aside={
           <div className="flex items-center gap-4">
             <Plate plate={c.plate} />
             <Stamp label={CAR_STATUS_LABELS[c.status]} tone={CAR_STATUS_TONES[c.status]} size="sm" />
-            <Link href="/admin" className={buttonClass("quiet", "sm")}>
+            <Link href="/admin/araclar" className={buttonClass("quiet", "sm")}>
               ← Araçlar
             </Link>
           </div>
@@ -87,7 +88,12 @@ async function EditCar({
         </h2>
         {rentals.ok ? (
           rentals.data.length ? (
-            <RentalTable rentals={rentals.data} cars={cars.ok ? cars.data : []} />
+            <RentalTable
+              rentals={[...rentals.data].sort((a, b) => b.rentalStart.localeCompare(a.rentalStart))}
+              cars={cars.ok ? cars.data : []}
+              now={toLocalDateTime(istanbulNow())}
+              showCar={false}
+            />
           ) : (
             <p className="text-sm text-muted">Bu araç henüz kiralanmamış.</p>
           )
